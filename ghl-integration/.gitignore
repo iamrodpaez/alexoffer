@@ -1,0 +1,13 @@
+# Secrets — NEVER commit your Private Integration Token
+.env
+.env.local
+*.pit
+secrets/
+
+# Node
+node_modules/
+npm-debug.log*
+
+# Output / scratch
+out/
+*.log

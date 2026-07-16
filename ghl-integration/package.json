@@ -1,0 +1,17 @@
+{
+  "name": "ghl-integration",
+  "version": "0.1.0",
+  "private": true,
+  "description": "GoHighLevel / LeadConnector API v2 client for a Private Integration Token — probe capabilities and drive contacts, conversations (SMS/email), workflows, opportunities, calendars and custom values.",
+  "type": "module",
+  "bin": {
+    "ghl": "bin/ghl.js"
+  },
+  "scripts": {
+    "probe": "node scripts/probe.js",
+    "ghl": "node bin/ghl.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
