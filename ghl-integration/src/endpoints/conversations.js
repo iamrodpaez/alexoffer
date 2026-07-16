@@ -14,14 +14,16 @@
  * @param {string} [p.fromNumber] E.164 number to send from (a number owned by the location).
  * @param {string} [p.toNumber]   Override recipient number (defaults to contact's).
  * @param {string[]} [p.attachments] Public URLs to attach (MMS).
+ * @param {number} [p.scheduledTimestamp] UTC epoch **seconds** to schedule the send.
  */
-export function sendSMS(client, { contactId, message, fromNumber, toNumber, attachments } = {}) {
+export function sendSMS(client, { contactId, message, fromNumber, toNumber, attachments, scheduledTimestamp } = {}) {
   if (!contactId) throw new Error('sendSMS: contactId is required');
   if (!message) throw new Error('sendSMS: message is required');
   const body = { type: 'SMS', contactId, message };
   if (fromNumber) body.fromNumber = fromNumber;
   if (toNumber) body.toNumber = toNumber;
   if (attachments?.length) body.attachments = attachments;
+  if (scheduledTimestamp) body.scheduledTimestamp = scheduledTimestamp;
   return client.post('/conversations/messages', { body, throwOnError: true });
 }
 
@@ -38,8 +40,9 @@ export function sendSMS(client, { contactId, message, fromNumber, toNumber, atta
  * @param {string[]} [p.emailCc]
  * @param {string[]} [p.emailBcc]
  * @param {string[]} [p.attachments] Public URLs.
+ * @param {number} [p.scheduledTimestamp] UTC epoch **seconds** to schedule the send.
  */
-export function sendEmail(client, { contactId, subject, html, text, emailFrom, emailTo, emailCc, emailBcc, attachments } = {}) {
+export function sendEmail(client, { contactId, subject, html, text, emailFrom, emailTo, emailCc, emailBcc, attachments, scheduledTimestamp } = {}) {
   if (!contactId) throw new Error('sendEmail: contactId is required');
   if (!subject) throw new Error('sendEmail: subject is required');
   if (!html && !text) throw new Error('sendEmail: provide html or text');
@@ -51,6 +54,7 @@ export function sendEmail(client, { contactId, subject, html, text, emailFrom, e
   if (emailCc) body.emailCc = emailCc;
   if (emailBcc) body.emailBcc = emailBcc;
   if (attachments?.length) body.attachments = attachments;
+  if (scheduledTimestamp) body.scheduledTimestamp = scheduledTimestamp;
   return client.post('/conversations/messages', { body, throwOnError: true });
 }
 

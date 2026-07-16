@@ -19,6 +19,11 @@ export function updateOpportunity(client, opportunityId, patch = {}) {
   return client.put(`/opportunities/${opportunityId}`, { body: patch, throwOnError: true });
 }
 
+/** Update just the status: open | won | lost | abandoned. */
+export function updateOpportunityStatus(client, opportunityId, status) {
+  return client.put(`/opportunities/${opportunityId}/status`, { body: { status }, throwOnError: true });
+}
+
 export function getOpportunity(client, opportunityId) {
   return client.get(`/opportunities/${opportunityId}`);
 }

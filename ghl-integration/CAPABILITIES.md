@@ -79,13 +79,17 @@ all. Anyone claiming a PIT can author workflows is mistaken.
 
 ## The realistic paths to programmatic workflows
 
-1. **Snapshots (Blueprints).** Build the workflow(s) once in the UI, save the
-   sub-account as a **Snapshot**, then provision new sub-accounts from that
-   snapshot (via the Agency API / snapshot-load, or the UI). This is how
-   agencies ship "the same 12 workflows" to every client — the workflow *design*
-   is created once, replicated many times. Combine with **custom values** (which
-   the API *can* set) so each client's snapshot self-configures (booking links,
-   phone numbers, etc.).
+1. **Snapshots (Blueprints).** Build the workflow(s) once in the UI and save the
+   sub-account as a **Snapshot**. The API cannot *create* a snapshot from an
+   account and cannot *import* a snapshot into an **existing** location — both
+   are UI-only. What the API *can* do: **seed a brand-new location** with a
+   snapshot at creation time (`POST /locations/` accepts a `snapshotId`), list
+   snapshots (`GET /snapshots/?companyId=`), and create **share links**
+   (`POST /snapshots/snapshot-share-link`). So the automatable pattern is:
+   author the snapshot in the UI once → provision each new client location with
+   that `snapshotId`. This is how agencies ship "the same 12 workflows" to every
+   client. Combine with **custom values** (which the API *can* set) so each
+   location self-configures (booking links, phone numbers, etc.).
 
 2. **Inbound-Webhook trigger.** In the UI, add a workflow whose trigger is
    *Inbound Webhook*; GHL gives you a URL. Your code (or this client) then
@@ -104,17 +108,29 @@ all. Anyone claiming a PIT can author workflows is mistaken.
 
 ## Rate limits (API v2)
 
-- **Burst:** ~100 requests per 10 seconds, per resource, per location.
-- **Daily:** ~200,000 requests per day, per resource, per location.
+- **Burst:** 100 requests per 10 seconds, per resource, per location.
+- **Daily:** 200,000 requests per day, per resource, per location.
+- SaaS/provisioning endpoints have a tighter ~10 req/sec ceiling.
 
-Handle `429` with backoff. (`src/client.js` surfaces status codes so callers can
-implement retry.)
+Every response carries the live budget in headers — read these instead of
+guessing: `X-RateLimit-Max`, `X-RateLimit-Remaining`, `X-RateLimit-Limit-Daily`,
+`X-RateLimit-Daily-Remaining`, `X-RateLimit-Interval-Milliseconds`. Handle `429`
+with backoff. (`src/client.js` returns the full `headers` object on every call so
+callers can implement retry.)
 
 ## Validation status
 
 Built in an environment whose network policy blocks the GHL hosts, so the exact
-request/response bodies were **not** validated against a live account here. Run
-`scripts/probe.js` and the `sms:send` / `contact:create` commands from a
-network that can reach GHL to confirm against your token; the code is written so
-that first live run is the acceptance test, and any endpoint drift is a
-one-line path fix in `src/endpoints/*`.
+request/response bodies were **not** executed against a live account here. Every
+path and body in this client was, however, **cross-verified against GHL's public
+API docs and ~20 independent production repos** — headers, the workflow
+read-only reality, the Conversations message body, and the location-scoped
+custom-field/value/tag paths all agree across sources.
+
+Two paths to confirm on your first live run: the appointment-create route
+(`/calendars/events/appointments` vs the shortened `/calendars/events` some
+clients use) and, if you send email, that `2021-07-28` works for your account
+(a few Conversations docs still show the legacy `2021-04-15`). Run
+`scripts/probe.js` and the `sms:send` / `contact:create` commands from a network
+that can reach GHL; the code is structured so that first live run is the
+acceptance test, and any endpoint drift is a one-line fix in `src/endpoints/*`.

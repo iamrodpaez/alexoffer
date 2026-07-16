@@ -6,6 +6,7 @@ import { sendSMS, sendEmail, searchConversations } from '../src/endpoints/conver
 import { createContact, getContact, searchContacts, addToWorkflow } from '../src/endpoints/contacts.js';
 import { listPipelines, createOpportunity } from '../src/endpoints/opportunities.js';
 import { listCustomValues, createCustomValue } from '../src/endpoints/customValues.js';
+import { listCalendars } from '../src/endpoints/calendars.js';
 
 function parseFlags(argv) {
   const flags = {};
@@ -31,6 +32,7 @@ const COMMANDS = {
   async 'workflows:list'(c) { out(await listWorkflows(c)); },
   async 'pipelines:list'(c) { out(await listPipelines(c)); },
   async 'customvalues:list'(c) { out(await listCustomValues(c)); },
+  async 'calendars:list'(c) { out(await listCalendars(c)); },
 
   async 'sms:send'(c, f) {
     out(await sendSMS(c, { contactId: f.contact, message: f.message, fromNumber: f.from }));
@@ -71,6 +73,7 @@ Discovery:
 Read:
   ghl workflows:list
   ghl pipelines:list
+  ghl calendars:list
   ghl customvalues:list
   ghl contact:get       --id <contactId>
   ghl contact:search    --query "<text>"
