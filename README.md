@@ -65,3 +65,11 @@ Because your workspace already connects tools like Notion, Google Drive, ClickUp
 Canva, you can chain this skill into your delivery pipeline — e.g. push the finished
 one-pager into a Notion client page, spin up delivery tasks in ClickUp, or turn the
 one-pager into a Canva sales sheet. Ask and I can wire any of those up.
+
+## Other skills in this repo
+
+- **[`notebooklm/`](notebooklm/)** — programmatic access to Google NotebookLM
+  (create notebooks, add sources, generate podcasts/video/reports/quizzes, download
+  results). See [`notebooklm/README.md`](notebooklm/README.md) for install and setup.
+  Note: live setup/auth runs on a local machine with a browser, not in a remote
+  sandbox — the skill includes an MCP + Cloudflare Tunnel path for Cowork.
